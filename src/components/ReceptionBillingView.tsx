@@ -60,6 +60,7 @@ interface ReceptionBillingViewProps {
     rating?: number,
     review?: string
   ) => Promise<ArchivedBill | null>;
+  onClearTable: (tableId: string) => Promise<void>;
   onSaveBillReview: (billId: string, rating?: number, review?: string) => Promise<ArchivedBill | null>;
   onDownloadWindowsBat: () => Promise<void>;
   onAddDish: (payload: DishPayload) => Promise<string | null>;
@@ -82,6 +83,7 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
   reservations,
   metrics,
   onSettleTable,
+  onClearTable,
   onSaveBillReview,
   onDownloadWindowsBat,
   onAddDish,
@@ -99,6 +101,7 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
   const [settling, setSettling] = useState(false);
 
   const [printBill, setPrintBill] = useState<ArchivedBill | null>(null);
+  const [tableNotice, setTableNotice] = useState<string | null>(null);
   const [billSearch, setBillSearch] = useState('');
 
   // Inline review editor for Saved Bills Archive
@@ -179,11 +182,42 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
     }, new Map<string, { nameEn: string; qty: number; price: number }>()).values()
   );
 
+  const showClearedNotice = (label: string) => {
+    setTableNotice(`${label} cleared and ready for the next customer.`);
+    window.setTimeout(() => {
+      setTableNotice((prev) => (prev === `${label} cleared and ready for the next customer.` ? null : prev));
+    }, 4500);
+  };
+
+  const finalizeAndCloseBill = (bill: ArchivedBill) => {
+    if (sessions.some((s) => s.tableId === bill.tableId)) {
+      void onClearTable(bill.tableId);
+    }
+    setPrintBill(null);
+    showClearedNotice(bill.tableLabel);
+  };
+
+  const handlePrintAndClear = (bill: ArchivedBill) => {
+    let closed = false;
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('afterprint', finish);
+      finalizeAndCloseBill(bill);
+    };
+    window.addEventListener('afterprint', finish);
+    window.print();
+    window.setTimeout(finish, 1200);
+  };
+
   const handleSettle = async () => {
     if (!activeSession) return;
+    const settledLabel = activeSession.tableLabel;
+    const settledTableId = activeSession.tableId;
+    const wasEmpty = mergedActiveItems.length === 0;
     setSettling(true);
     const archived = await onSettleTable(
-      activeSession.tableId,
+      settledTableId,
       paymentMethod,
       settleRating > 0 ? settleRating : undefined,
       settleReview.trim() || undefined
@@ -193,6 +227,7 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
     setSettleReview('');
     if (archived) {
       setPrintBill(archived);
+      showClearedNotice(settledLabel);
       if (folderHandle) {
         try {
           await writeSingleBillToLaptopFolder(folderHandle, archived, [archived, ...bills]);
@@ -201,6 +236,8 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
           setSyncMessage('Bill saved on server. Re-connect C:\\Hotel folder to mirror locally.');
         }
       }
+    } else if (wasEmpty) {
+      showClearedNotice(settledLabel);
     }
   };
 
@@ -291,6 +328,13 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
           <span className="hidden sm:inline">Live: <strong className="font-mono tabular-nums">{metrics?.activeConnections ?? 1}</strong></span>
         </div>
       </div>
+
+      {tableNotice && (
+        <div className="no-print rounded-xl bg-[#E9F6EE] border border-[#96D0AE] px-3.5 py-2 text-xs font-bold text-[#14532D] flex items-center gap-2 shrink-0">
+          <CheckCircle2 className="w-4 h-4 text-[#167A40] shrink-0" />
+          <span>{tableNotice}</span>
+        </div>
+      )}
 
       {/* TAB: Table Pre-Bookings Management */}
       {tab === 'bookings' && (
@@ -526,7 +570,11 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
                     className="w-full min-h-[44px] rounded-xl bg-[#167A40] hover:bg-[#126434] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    {settling ? 'Settling…' : 'Settle Bill & Open WhatsApp Invoice'}
+                    {settling
+                      ? 'Clearing…'
+                      : mergedActiveItems.length === 0
+                        ? 'Clear Table & Ready for Next Guest'
+                        : 'Settle Bill & Open WhatsApp Invoice'}
                   </button>
                 </div>
               </>
@@ -981,6 +1029,10 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
                   href={buildWhatsAppBillUrl(printBill)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    const targetBill = printBill;
+                    window.setTimeout(() => finalizeAndCloseBill(targetBill), 150);
+                  }}
                   className="w-full min-h-[44px] rounded-xl bg-[#167A40] hover:bg-[#126434] text-white text-sm font-bold flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -989,7 +1041,7 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() => handlePrintAndClear(printBill)}
                     className="flex-1 min-h-[40px] rounded-xl bg-[#1A1410] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -997,7 +1049,7 @@ export const ReceptionBillingView: React.FC<ReceptionBillingViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPrintBill(null)}
+                    onClick={() => finalizeAndCloseBill(printBill)}
                     className="px-4 min-h-[40px] rounded-xl border border-[#CFC3B0] text-xs font-bold text-[#1A1410] cursor-pointer"
                   >
                     Done

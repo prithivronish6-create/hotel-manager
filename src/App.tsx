@@ -268,6 +268,8 @@ export default function App() {
             );
           } else if (msg.type === 'reservation:deleted') {
             setReservations((prev) => prev.filter((r) => r.reservationId !== msg.reservationId));
+          } else if (msg.type === 'table:availability') {
+            setActiveTableIds(msg.activeTableIds);
           } else if (msg.type === 'metrics:update') {
             setMetrics(msg.metrics);
           }
@@ -480,6 +482,16 @@ export default function App() {
     });
   };
 
+  const clearTableLocally = useCallback((tableId: string) => {
+    setOrders((prev) => prev.filter((o) => o.tableId !== tableId));
+    setSessions((prev) => prev.filter((s) => s.tableId !== tableId));
+    setActiveTableIds((prev) => prev.filter((id) => id !== tableId));
+    if (guestSessionRef.current?.tableId === tableId) {
+      setGuestSession(null);
+      setGuestMobileRaw('');
+    }
+  }, []);
+
   const handleSettleTable = async (
     tableId: string,
     paymentMethod: 'cash' | 'upi' | 'card',
@@ -493,12 +505,23 @@ export default function App() {
       body: JSON.stringify({ paymentMethod, rating, review }),
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as { bill: ArchivedBill | null };
+    const data = (await res.json()) as { bill: ArchivedBill | null; purgedEmpty?: boolean };
     if (data.bill) {
       setBills((prev) => (prev.some((b) => b.billId === data.bill!.billId) ? prev : [data.bill!, ...prev]));
     }
+    clearTableLocally(tableId);
     return data.bill;
   };
+
+  const handleClearTable = useCallback(async (tableId: string) => {
+    clearTableLocally(tableId);
+    const tkn = authRef.current.token;
+    if (!tkn) return;
+    await fetch(`/api/staff/tables/${encodeURIComponent(tableId)}/session`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tkn}` },
+    }).catch(() => undefined);
+  }, [clearTableLocally]);
 
   const handleSaveBillReview = async (
     billId: string,
@@ -985,6 +1008,7 @@ export default function App() {
               reservations={reservations}
               metrics={metrics}
               onSettleTable={handleSettleTable}
+              onClearTable={handleClearTable}
               onSaveBillReview={handleSaveBillReview}
               onDownloadWindowsBat={handleDownloadWindowsBat}
               onAddDish={handleAddDish}

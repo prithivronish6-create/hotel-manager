@@ -143,5 +143,6 @@ export type ServerMessage =
   | { type: 'reservation:created'; reservation: TableReservation }
   | { type: 'reservation:updated'; reservation: TableReservation }
   | { type: 'reservation:deleted'; reservationId: string }
+  | { type: 'table:availability'; activeTableIds: string[] }
   | { type: 'metrics:update'; metrics: SystemMetrics }
   | { type: 'pong'; ts: number };

@@ -987,6 +987,11 @@ app.post('/api/customer/session', (req, res) => {
     session.lastActivityAt = Date.now();
   }
 
+  broadcastPublic({
+    type: 'table:availability',
+    activeTableIds: Array.from(liveSessions.keys()),
+  });
+
   const tableOrders = Array.from(liveOrders.values()).filter((o) => o.tableId === table.id);
   res.json({
     session: sanitizeSession(session),
@@ -1408,6 +1413,7 @@ app.post('/api/staff/tables/:tableId/settle', requireAdminOrReception, async (re
       // Purge empty session without creating a ₹0 bill
       liveSessions.delete(tableId);
       broadcastScoped({ type: 'table:purged', tableId, billId: '', metrics: getSystemMetrics(wss.clients.size) }, tableId);
+      broadcastPublic({ type: 'table:availability', activeTableIds: Array.from(liveSessions.keys()) });
       res.json({ purgedEmpty: true, bill: null });
       return;
     }
@@ -1481,6 +1487,10 @@ app.post('/api/staff/tables/:tableId/settle', requireAdminOrReception, async (re
       billId,
       metrics: getSystemMetrics(wss.clients.size),
     }, tableId);
+    broadcastPublic({
+      type: 'table:availability',
+      activeTableIds: Array.from(liveSessions.keys()),
+    });
 
     res.status(201).json({
       bill: {
@@ -1493,6 +1503,26 @@ app.post('/api/staff/tables/:tableId/settle', requireAdminOrReception, async (re
   } finally {
     settlingTables.delete(tableId);
   }
+});
+
+// Explicit force-clear endpoint (Reception / Admin) so a table is always guaranteed FREE for the next customer
+app.delete('/api/staff/tables/:tableId/session', requireAdminOrReception, (req, res) => {
+  const tableId = String(req.params.tableId || '').trim().toUpperCase();
+  liveSessions.delete(tableId);
+  for (const [oid, ord] of liveOrders) {
+    if (ord.tableId === tableId) liveOrders.delete(oid);
+  }
+  broadcastScoped({
+    type: 'table:purged',
+    tableId,
+    billId: '',
+    metrics: getSystemMetrics(wss.clients.size),
+  }, tableId);
+  broadcastPublic({
+    type: 'table:availability',
+    activeTableIds: Array.from(liveSessions.keys()),
+  });
+  res.json({ cleared: true, tableId });
 });
 
 // List archived permanent bills (Reception / Admin only — never exposes raw ciphertext!)

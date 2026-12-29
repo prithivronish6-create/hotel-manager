@@ -93,6 +93,26 @@ export const CustomerOrderView: React.FC<CustomerOrderViewProps> = ({
   const [orderActionMsg, setOrderActionMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [orderFeedback, setOrderFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  // When a table is cleared/settled, wipe all previous customer details & cart immediately for the next guest
+  useEffect(() => {
+    if (session === null) {
+      setGuestName('');
+      setGuestMobile('');
+      setLoginError(null);
+      setCart({});
+      setNotes('');
+      setSearch('');
+      setMobileCartOpen(false);
+      setOrdersModalOpen(false);
+      setEditingOrderId(null);
+      setEditItems({});
+      setEditNotes('');
+      setConfirmCancelId(null);
+      setOrderActionMsg(null);
+      setOrderFeedback(null);
+    }
+  }, [session]);
+
   const filteredDishes = useMemo(() => {
     const q = search.trim().toLowerCase();
     return catalog.filter((d) => {
