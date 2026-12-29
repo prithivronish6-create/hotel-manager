@@ -1,0 +1,14 @@
+[
+  { "id": "T01", "number": 1, "label": "Table 01", "seats": 4, "zone": "Main Hall", "position": { "x": -4.6, "z": -1.5 } },
+  { "id": "T02", "number": 2, "label": "Table 02", "seats": 4, "zone": "Main Hall", "position": { "x": 0.0, "z": -1.5 } },
+  { "id": "T03", "number": 3, "label": "Table 03", "seats": 4, "zone": "Main Hall", "position": { "x": 4.6, "z": -1.5 } },
+  { "id": "T04", "number": 4, "label": "Table 04", "seats": 4, "zone": "Center Row", "position": { "x": -4.6, "z": -5.6 } },
+  { "id": "T05", "number": 5, "label": "Table 05", "seats": 4, "zone": "Center Row", "position": { "x": 0.0, "z": -5.6 } },
+  { "id": "T06", "number": 6, "label": "Table 06", "seats": 4, "zone": "Center Row", "position": { "x": 4.6, "z": -5.6 } },
+  { "id": "T07", "number": 7, "label": "Table 07", "seats": 4, "zone": "Crown Wall", "position": { "x": -4.6, "z": -9.6 } },
+  { "id": "T08", "number": 8, "label": "Table 08", "seats": 4, "zone": "Crown Wall", "position": { "x": 0.0, "z": -9.6 } },
+  { "id": "T09", "number": 9, "label": "Table 09", "seats": 4, "zone": "Crown Wall", "position": { "x": 4.6, "z": -9.6 } },
+  { "id": "T10", "number": 10, "label": "Table 10", "seats": 4, "zone": "Window Bay", "position": { "x": -8.2, "z": -3.5 } },
+  { "id": "T11", "number": 11, "label": "Table 11", "seats": 4, "zone": "Window Bay", "position": { "x": -8.2, "z": -7.6 } },
+  { "id": "T12", "number": 12, "label": "Table 12", "seats": 4, "zone": "Buffet Side", "position": { "x": 8.0, "z": -7.6 } }
+]

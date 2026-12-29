@@ -1,0 +1,6 @@
+{
+  "name": "Crown Hotel — Table QR Ordering & Billing",
+  "description": "Luxury Tamil vegetarian dining platform with an interactive 3D hotel entrance walkthrough, per-table QR ordering with voice accessibility, live kitchen and waiter dispatch, encrypted reception billing, and local C:\\Hotel folder backup sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

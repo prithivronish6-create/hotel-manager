@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "DM Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-espresso: #1D1510;
+  --color-walnut: #3D2719;
+  --color-brass: #C28A1C;
+  --color-brass-light: #F3D47E;
+  --color-ivory: #F5EFE4;
+  --color-cream: #FFFDF8;
+  --color-emerald-hall: #1B5E38;
+  --color-sapphire-row: #1C3D6B;
+  --color-burgundy-wall: #6E1F2E;
+  --color-amber-bay: #8A4B14;
+  --color-plum-buffet: #562B5C;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F3ECE0;
+    color: #1D1510;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Subtle tactile warm linen/sandstone heritage background (never flat solid white/beige) */
+.heritage-canvas {
+  background-color: #F3ECE0;
+  background-image:
+    radial-gradient(rgba(138, 102, 54, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(29, 21, 16, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, #F6F0E6 0%, #EFE6D7 100%);
+  background-size: 26px 26px, 14px 14px, 100% 100%;
+  background-position: 0 0, 13px 13px, 0 0;
+}
+
+/* Brass double-hairline panel finish inspired by traditional printed Tamil menu cards */
+.heritage-card {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FBF7EE 100%);
+  border: 1px solid #D9CCB8;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 26px -18px rgba(40, 24, 14, 0.28);
+}
+
+/* Real-camera Steadicam dolly keyframes for the cinematic film reel */
+@keyframes cinemaPushIn {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.13) translate3d(0%, -1.6%, 0); }
+}
+@keyframes cinemaPanRight {
+  0% { transform: scale(1.12) translate3d(-2.2%, -0.5%, 0); }
+  100% { transform: scale(1.05) translate3d(2.2%, 0.6%, 0); }
+}
+@keyframes cinemaDriftLeft {
+  0% { transform: scale(1.08) translate3d(2.0%, -1.0%, 0); }
+  100% { transform: scale(1.15) translate3d(-1.4%, 0.5%, 0); }
+}
+@keyframes cinemaSlowFocus {
+  0% { transform: scale(1.02) translate3d(-0.8%, 0.5%, 0); }
+  100% { transform: scale(1.14) translate3d(0.8%, -1.2%, 0); }
+}
+
+.cinema-motion-push { animation: cinemaPushIn 6.6s ease-in-out both; }
+.cinema-motion-pan { animation: cinemaPanRight 6.6s ease-in-out both; }
+.cinema-motion-drift { animation: cinemaDriftLeft 6.6s ease-in-out both; }
+.cinema-motion-focus { animation: cinemaSlowFocus 6.6s ease-in-out both; }
+
+@keyframes bokehFloat {
+  0% { transform: translate3d(0px, 12px, 0) scale(0.9); opacity: 0; }
+  20% { opacity: 0.48; }
+  80% { opacity: 0.36; }
+  100% { transform: translate3d(18px, -42px, 0) scale(1.18); opacity: 0; }
+}
+.cinema-bokeh {
+  animation: bokehFloat 8s ease-in-out infinite;
+}
+
+/* Slim custom scrollbar */
+.slim-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.slim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+  background: #C7B7A0;
+  border-radius: 999px;
+}
+.slim-scroll::-webkit-scrollbar-thumb:hover {
+  background: #A9957B;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+  .print-surface {
+    box-shadow: none !important;
+    border: 1px solid #1D1510 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-motion-push,
+  .cinema-motion-pan,
+  .cinema-motion-drift,
+  .cinema-motion-focus {
+    animation: none !important;
+  }
+}
